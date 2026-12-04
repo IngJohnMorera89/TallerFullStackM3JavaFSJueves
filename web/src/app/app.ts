@@ -13,7 +13,9 @@ interface EnlaceMenu {
 
 const MENU: EnlaceMenu[] = [
   { ruta: '/herramientas', texto: 'Herramientas', permiso: 'HERRAMIENTAS_VER', testid: 'menu-herramientas' },
-  { ruta: '/clientes', texto: 'Clientes', permiso: 'CLIENTES_GESTIONAR', testid: 'menu-clientes' }
+  { ruta: '/clientes', texto: 'Clientes', permiso: 'CLIENTES_GESTIONAR', testid: 'menu-clientes' },
+  { ruta: '/mis-alquileres', texto: 'Mis alquileres', permiso: 'ALQUILERES_VER_PROPIOS', testid: 'menu-mis-alquileres' }
+
 ];
 
 @Component({

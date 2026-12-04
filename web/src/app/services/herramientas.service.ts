@@ -1,11 +1,10 @@
-import { Injectable, inject, signal, computed } from '@angular/core';
+import { Injectable, inject, signal } from '@angular/core';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
+import { Observable } from 'rxjs';
 import { API_URL } from '../core/api';
 import { mensajeDeError } from '../core/errores';
 
 export type Categoria = 'ELECTRICA' | 'CONSTRUCCION' | 'JARDIN' | 'MEDICION';
-
-
 
 export interface Herramienta {
   id: number;
@@ -39,7 +38,7 @@ export class HerramientasService {
   cargando = this.cargandoSignal.asReadonly();
   error = this.errorSignal.asReadonly();
 
-  // GET /api/herramientas: el backend decide si devuelve todos o solo los activos
+  // GET /api/herramientas: el backend decide si devuelve todas o solo las activas
   cargar() {
     this.cargandoSignal.set(true);
     this.errorSignal.set(null);
@@ -56,6 +55,11 @@ export class HerramientasService {
     });
   }
 
+  // GET /api/herramientas/{id}: devuelve el Observable para que la página decida qué hacer
+  obtener(id: number): Observable<Herramienta> {
+    return this.http.get<Herramienta>(`${this.apiUrl}/${id}`);
+  }
+
   // PATCH /api/herramientas/{id}/estado (exige HERRAMIENTAS_GESTIONAR)
   cambiarEstado(herramienta: Herramienta, activa: boolean) {
     this.errorSignal.set(null);
@@ -63,7 +67,7 @@ export class HerramientasService {
     this.http.patch<Herramienta>(`${this.apiUrl}/${herramienta.id}/estado`, { activa }).subscribe({
       next: (actualizado) => {
         this.lista.update(actuales =>
-          actuales.map(e => (e.id === actualizado.id ? actualizado : e))
+          actuales.map(h => (h.id === actualizado.id ? actualizado : h))
         );
       },
       error: (error: HttpErrorResponse) => this.errorSignal.set(mensajeDeError(error))

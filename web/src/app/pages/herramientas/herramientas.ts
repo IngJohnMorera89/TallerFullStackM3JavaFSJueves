@@ -2,6 +2,7 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { AuthService } from '../../core/auth.service';
 import { pesos } from '../../core/formato';
 import { SiPuede } from '../../shared/si-puede';
+import { RouterLink } from '@angular/router';
 import {
   Categoria,
   Herramienta,
@@ -13,7 +14,7 @@ import {
 type Filtro = Categoria | 'TODOS';
 
 @Component({
-  imports: [SiPuede],
+  imports: [SiPuede, RouterLink],
   selector: 'app-herramientas',
   styleUrl: './herramientas.css',
   templateUrl: './herramientas.html',
