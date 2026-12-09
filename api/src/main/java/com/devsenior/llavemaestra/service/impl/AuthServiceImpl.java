@@ -8,6 +8,9 @@ import org.springframework.stereotype.Service;
 
 import com.devsenior.llavemaestra.dto.AuthResponse;
 import com.devsenior.llavemaestra.dto.LoginRequest;
+import com.devsenior.llavemaestra.dto.RegistroRequest;
+import com.devsenior.llavemaestra.exception.ReglaNegocioException;
+import com.devsenior.llavemaestra.model.Rol;
 import com.devsenior.llavemaestra.model.Usuario;
 import com.devsenior.llavemaestra.repository.UsuarioRepository;
 import com.devsenior.llavemaestra.service.AuthService;
@@ -22,9 +25,9 @@ public class AuthServiceImpl implements AuthService {
     private final JwtService jwtService;
 
     public AuthServiceImpl(AuthenticationManager authenticationManager,
-                           UsuarioRepository usuarioRepository,
-                           PasswordEncoder passwordEncoder,
-                           JwtService jwtService) {
+            UsuarioRepository usuarioRepository,
+            PasswordEncoder passwordEncoder,
+            JwtService jwtService) {
         this.authenticationManager = authenticationManager;
         this.usuarioRepository = usuarioRepository;
         this.passwordEncoder = passwordEncoder;
@@ -42,6 +45,23 @@ public class AuthServiceImpl implements AuthService {
 
         Usuario usuario = usuarioRepository.findByEmail(email)
                 .orElseThrow(() -> new UsernameNotFoundException("No existe el usuario " + email));
+
+        return new AuthResponse(jwtService.generarToken(usuario));
+    }
+
+    @Override
+    public AuthResponse registrar(RegistroRequest request) {
+        String email = request.email().trim().toLowerCase();
+        if (usuarioRepository.existsByEmail(email)) {
+            throw new ReglaNegocioException("Ya existe una cuenta con el email " + email);
+        }
+
+        Usuario usuario = new Usuario();
+        usuario.setNombre(request.nombre().trim());
+        usuario.setEmail(email);
+        usuario.setPassword(passwordEncoder.encode(request.password()));
+        usuario.setRol(Rol.CLIENTE); // siempre CLIENTE, decide el servicio
+        usuarioRepository.save(usuario);
 
         return new AuthResponse(jwtService.generarToken(usuario));
     }

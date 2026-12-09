@@ -12,10 +12,12 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.devsenior.llavemaestra.dto.AlquilerRequest;
 import com.devsenior.llavemaestra.dto.AlquilerResponse;
+import com.devsenior.llavemaestra.model.EstadoAlquiler;
 import com.devsenior.llavemaestra.service.AlquilerService;
 
 import io.swagger.v3.oas.annotations.Operation;
@@ -37,7 +39,7 @@ public class AlquilerController {
     @PreAuthorize("hasAuthority('ALQUILERES_CREAR')")
     @PostMapping
     public ResponseEntity<AlquilerResponse> crear(@Valid @RequestBody AlquilerRequest request,
-                                                  Authentication autenticacion) {
+            Authentication autenticacion) {
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(alquilerService.crear(request, autenticacion.getName()));
     }
@@ -55,4 +57,26 @@ public class AlquilerController {
     public ResponseEntity<AlquilerResponse> cancelar(@PathVariable Long id, Authentication autenticacion) {
         return ResponseEntity.ok(alquilerService.cancelar(id, autenticacion));
     }
+
+    @Operation(summary = "Ver todos los alquileres", description = "Filtro opcional: ?estado=ENTREGADO")
+    @PreAuthorize("hasAuthority('ALQUILERES_VER_TODOS')")
+    @GetMapping
+    public ResponseEntity<List<AlquilerResponse>> todos(@RequestParam(required = false) EstadoAlquiler estado) {
+        return ResponseEntity.ok(alquilerService.listarTodos(estado));
+    }
+
+    @Operation(summary = "Marcar un alquiler como entregado")
+    @PreAuthorize("hasAuthority('ALQUILERES_GESTIONAR')")
+    @PatchMapping("/{id}/entregar")
+    public ResponseEntity<AlquilerResponse> entregar(@PathVariable Long id) {
+        return ResponseEntity.ok(alquilerService.entregar(id));
+    }
+
+    @Operation(summary = "Registrar la devolución de un alquiler")
+    @PreAuthorize("hasAuthority('ALQUILERES_GESTIONAR')")
+    @PatchMapping("/{id}/devolver")
+    public ResponseEntity<AlquilerResponse> devolver(@PathVariable Long id) {
+        return ResponseEntity.ok(alquilerService.devolver(id));
+    }
+
 }

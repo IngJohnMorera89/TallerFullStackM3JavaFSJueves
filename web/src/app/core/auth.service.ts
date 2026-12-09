@@ -23,6 +23,12 @@ interface ContenidoToken {
   exp: number;
 }
 
+export interface NuevaCuenta {
+  nombre: string;
+  email: string;
+  password: string;
+}
+
 const CLAVE_TOKEN = 'llave_token';
 
 
@@ -92,5 +98,24 @@ export class AuthService {
     this.tokenSignal.set(null);
     localStorage.removeItem(CLAVE_TOKEN);
     this.router.navigateByUrl('/login');
+  }
+
+  // POST /api/auth/registro: guarda el token y entra, igual que el login
+  registrarse(cuenta: NuevaCuenta) {
+    this.errorSignal.set(null);
+    this.cargandoSignal.set(true);
+
+    this.http.post<RespuestaAuth>(`${API_URL}/auth/registro`, cuenta).subscribe({
+      next: (respuesta) => {
+        this.tokenSignal.set(respuesta.token);
+        localStorage.setItem(CLAVE_TOKEN, respuesta.token);
+        this.cargandoSignal.set(false);
+        this.router.navigateByUrl('/herramientas');
+      },
+      error: (error: HttpErrorResponse) => {
+        this.cargandoSignal.set(false);
+        this.errorSignal.set(mensajeDeError(error));
+      }
+    });
   }
 }

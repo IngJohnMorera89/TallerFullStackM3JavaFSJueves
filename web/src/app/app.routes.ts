@@ -15,6 +15,12 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/herramientas/herramientas').then(m => m.Herramientas)
   },
   {
+    path: 'panel',
+    title: 'Panel · Llave',
+    canActivate: [authGuard, permisoGuard('REPORTES_VER')],
+    loadComponent: () => import('./pages/panel/panel').then(m => m.Panel)
+  },
+  {
     path: 'herramientas/:id/alquilar',
     title: 'Alquilar · Llave',
     canActivate: [authGuard, permisoGuard('ALQUILERES_CREAR')],
@@ -40,4 +46,8 @@ export const routes: Routes = [
   },
   { path: '', pathMatch: 'full', redirectTo: 'herramientas' },
   { path: '**', redirectTo: 'herramientas' }
+
+
+
+
 ];

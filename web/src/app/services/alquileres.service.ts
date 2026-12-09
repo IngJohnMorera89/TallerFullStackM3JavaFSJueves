@@ -1,5 +1,5 @@
 import { Injectable, inject, signal } from '@angular/core';
-import { HttpClient, HttpErrorResponse } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { API_URL } from '../core/api';
 import { mensajeDeError } from '../core/errores';
@@ -76,6 +76,44 @@ export class AlquileresService {
     this.errorSignal.set(null);
 
     this.http.patch<Alquiler>(`${this.apiUrl}/${alquiler.id}/cancelar`, {}).subscribe({
+      next: (actualizado) => {
+        this.lista.update(actuales =>
+          actuales.map(a => (a.id === actualizado.id ? actualizado : a))
+        );
+      },
+      error: (error: HttpErrorResponse) => this.errorSignal.set(mensajeDeError(error))
+    });
+  }
+
+  // GET /api/alquileres[?estado=...] (exige ALQUILERES_VER_TODOS)
+  cargarTodos(estado?: EstadoAlquiler) {
+    this.cargandoSignal.set(true);
+    this.errorSignal.set(null);
+    const params = estado ? new HttpParams().set('estado', estado) : undefined;
+
+    this.http.get<Alquiler[]>(this.apiUrl, { params }).subscribe({
+      next: (datos) => {
+        this.lista.set(datos);
+        this.cargandoSignal.set(false);
+      },
+      error: (error: HttpErrorResponse) => {
+        this.errorSignal.set(mensajeDeError(error));
+        this.cargandoSignal.set(false);
+      }
+    });
+  }
+
+  entregar(alquiler: Alquiler) {
+    this.cambiar(alquiler, 'entregar');
+  }
+
+  devolver(alquiler: Alquiler) {
+    this.cambiar(alquiler, 'devolver');
+  }
+
+  private cambiar(alquiler: Alquiler, accion: 'entregar' | 'devolver') {
+    this.errorSignal.set(null);
+    this.http.patch<Alquiler>(`${this.apiUrl}/${alquiler.id}/${accion}`, {}).subscribe({
       next: (actualizado) => {
         this.lista.update(actuales =>
           actuales.map(a => (a.id === actualizado.id ? actualizado : a))

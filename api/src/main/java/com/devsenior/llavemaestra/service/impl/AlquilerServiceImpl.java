@@ -28,16 +28,15 @@ public class AlquilerServiceImpl implements AlquilerService {
 
     private static final int MAX_DIAS = 15;
     private static final int MAX_ACTIVOS = 3;
-    private static final List<EstadoAlquiler> ACTIVOS =
-            List.of(EstadoAlquiler.RESERVADO, EstadoAlquiler.ENTREGADO);
+    private static final List<EstadoAlquiler> ACTIVOS = List.of(EstadoAlquiler.RESERVADO, EstadoAlquiler.ENTREGADO);
 
     private final AlquilerRepository alquilerRepository;
     private final HerramientaRepository herramientaRepository;
     private final UsuarioRepository usuarioRepository;
 
     public AlquilerServiceImpl(AlquilerRepository alquilerRepository,
-                               HerramientaRepository herramientaRepository,
-                               UsuarioRepository usuarioRepository) {
+            HerramientaRepository herramientaRepository,
+            UsuarioRepository usuarioRepository) {
         this.alquilerRepository = alquilerRepository;
         this.herramientaRepository = herramientaRepository;
         this.usuarioRepository = usuarioRepository;
@@ -123,4 +122,38 @@ public class AlquilerServiceImpl implements AlquilerService {
                 a.getFechaInicio(), a.getFechaFin(), a.getDias(), a.getValorTotal(),
                 a.getDeposito(), a.getEstado(), a.getCreadoEn());
     }
+
+    @Override
+    public List<AlquilerResponse> listarTodos(EstadoAlquiler estado) {
+        List<Alquiler> alquileres = (estado == null)
+                ? alquilerRepository.findAllByOrderByCreadoEnDesc()
+                : alquilerRepository.findByEstadoOrderByCreadoEnDesc(estado);
+        return alquileres.stream().map(this::toResponse).toList();
+    }
+
+    @Override
+    public AlquilerResponse entregar(Long id) {
+        Alquiler alquiler = buscar(id);
+        if (alquiler.getEstado() != EstadoAlquiler.RESERVADO) {
+            throw new ReglaNegocioException("Solo se entrega un alquiler en estado RESERVADO");
+        }
+        alquiler.setEstado(EstadoAlquiler.ENTREGADO);
+        return toResponse(alquilerRepository.save(alquiler));
+    }
+
+    @Override
+    public AlquilerResponse devolver(Long id) {
+        Alquiler alquiler = buscar(id);
+        if (alquiler.getEstado() != EstadoAlquiler.ENTREGADO) {
+            throw new ReglaNegocioException("Solo se devuelve un alquiler en estado ENTREGADO");
+        }
+        alquiler.setEstado(EstadoAlquiler.DEVUELTO);
+        return toResponse(alquilerRepository.save(alquiler));
+    }
+
+    private Alquiler buscar(Long id) {
+        return alquilerRepository.findById(id)
+                .orElseThrow(() -> new RecursoNoEncontradoException("No existe un alquiler con id " + id));
+    }
+
 }

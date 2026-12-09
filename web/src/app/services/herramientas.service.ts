@@ -25,6 +25,16 @@ export const NOMBRE_CATEGORIA: Record<Categoria, string> = {
   MEDICION: 'Medición'
 };
 
+export interface DatosHerramienta {
+  nombre: string;
+  categoria: Categoria;
+  descripcion: string | null;
+  precioDia: number;
+  deposito: number;
+  unidades: number;
+  imagenUrl: string | null;
+}
+
 @Injectable({ providedIn: 'root' })
 export class HerramientasService {
   private http = inject(HttpClient);
@@ -73,4 +83,15 @@ export class HerramientasService {
       error: (error: HttpErrorResponse) => this.errorSignal.set(mensajeDeError(error))
     });
   }
+  // POST /api/herramientas: devuelve el Observable para que la página decida
+  crear(datos: DatosHerramienta): Observable<Herramienta> {
+    return this.http.post<Herramienta>(this.apiUrl, datos);
+  }
+
+  // PUT /api/herramientas/{id}
+  actualizar(id: number, datos: DatosHerramienta): Observable<Herramienta> {
+    return this.http.put<Herramienta>(`${this.apiUrl}/${id}`, datos);
+  }
+
+
 }

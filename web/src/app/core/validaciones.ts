@@ -1,3 +1,5 @@
+import { NuevaCuenta } from './auth.service';
+
 export const MAX_DIAS = 15;
 const MS_POR_DIA = 86400000;
 
@@ -51,6 +53,26 @@ export function validarAlquiler(datos: DatosAlquiler, hoy: string): string[] {
   }
   if (calcularDias(datos.fechaInicio, datos.fechaFin) > MAX_DIAS) {
     errores.push(`No se alquila por más de ${MAX_DIAS} días`);
+  }
+
+  return errores;
+}
+
+// Mismas reglas que RegistroRequest del backend, más la confirmación de contraseña
+export function validarCuenta(cuenta: NuevaCuenta, confirmacion: string): string[] {
+  const errores: string[] = [];
+
+  if (!cuenta.nombre.trim()) {
+    errores.push('El nombre es obligatorio');
+  }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cuenta.email)) {
+    errores.push('El email no tiene un formato válido');
+  }
+  if (cuenta.password.length < 8) {
+    errores.push('La contraseña debe tener al menos 8 caracteres');
+  }
+  if (cuenta.password !== confirmacion) {
+    errores.push('Las contraseñas no coinciden');
   }
 
   return errores;
