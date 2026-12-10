@@ -9,6 +9,7 @@ import com.devsenior.llavemaestra.dto.RegistroRequest;
 import com.devsenior.llavemaestra.service.AuthService;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 
 import org.springframework.http.HttpStatus;
@@ -16,6 +17,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 
+@Tag(name = "Autenticación", description = "Login y registro de clientes")
 @RestController
 @RequestMapping("/api/auth")
 public class AuthController {
