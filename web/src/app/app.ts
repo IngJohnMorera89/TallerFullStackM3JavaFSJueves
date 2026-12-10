@@ -15,7 +15,8 @@ const MENU: EnlaceMenu[] = [
   { ruta: '/herramientas', texto: 'Herramientas', permiso: 'HERRAMIENTAS_VER', testid: 'menu-herramientas' },
   { ruta: '/clientes', texto: 'Clientes', permiso: 'CLIENTES_GESTIONAR', testid: 'menu-clientes' },
   { ruta: '/mis-alquileres', texto: 'Mis alquileres', permiso: 'ALQUILERES_VER_PROPIOS', testid: 'menu-mis-alquileres' },
-  { ruta: '/panel', texto: 'Panel', permiso: 'REPORTES_VER', testid: 'menu-panel' }
+  { ruta: '/panel', texto: 'Panel', permiso: 'REPORTES_VER', testid: 'menu-panel' },
+  { ruta: '/alquileres', texto: 'Alquileres', permiso: 'ALQUILERES_VER_TODOS', testid: 'menu-alquileres' },
 
 ];
 

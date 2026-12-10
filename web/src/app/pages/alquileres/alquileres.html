@@ -1,57 +1,61 @@
-<section class="alquileres-container">
-    <header class="alquileres-header">
-        <h1>Alquileres</h1>
-
-        <label class="filtro-label">
-            <span>Estado</span>
-            <select class="filtro-select" data-testid="filtro-estado" [value]="estadoSeleccionado()"
-                (change)="onFiltroChange($event)">
-                <option value="">Todos</option>
-                <option value="RESERVADO">RESERVADO</option>
-                <option value="ENTREGADO">ENTREGADO</option>
-                <option value="DEVUELTO">DEVUELTO</option>
-                <option value="CANCELADO">CANCELADO</option>
-            </select>
-        </label>
-    </header>
-
-    @if (alquileresService.error()) {
-    <p class="mensaje-error" role="alert">{{ alquileresService.error() }}</p>
-    }
-
-    <div class="alquileres-lista">
-        @for (alquiler of alquileresService.alquileres(); track alquiler.id) {
-        <article class="alquiler-card" data-testid="alquiler">
-            <div class="alquiler-info">
-                <strong class="herramienta-nombre">{{ alquiler.herramientaNombre }}</strong>
-                <span class="dato-item">Cliente: {{ alquiler.clienteNombre }}</span>
-                <span class="dato-item">{{ alquiler.fechaInicio }} - {{ alquiler.fechaFin }}</span>
-                <span class="dato-valor">Valor: {{ pesos(alquiler.valorTotal) }}</span>
-                <span class="estado-badge" data-testid="estado-alquiler">
-                    {{ alquiler.estado }}
-                </span>
-            </div>
-
-            <div class="alquiler-acciones">
-                @if (alquiler.estado === 'RESERVADO') {
-                <button type="button" class="btn btn-entregar" data-testid="boton-entregar"
-                    (click)="entregar(alquiler)">
-                    Entregar
-                </button>
-                }
-
-                @if (alquiler.estado === 'ENTREGADO') {
-                <button type="button" class="btn btn-devolver" data-testid="boton-devolver"
-                    (click)="devolver(alquiler)">
-                    Recibir devolución
-                </button>
-                }
-            </div>
-        </article>
-        } @empty {
-        <p class="sin-alquileres" data-testid="sin-alquileres">
-            No hay alquileres para mostrar.
-        </p>
-        }
+<header class="encabezado-pagina">
+    <div>
+      <h1 class="titulo-pagina">Alquileres</h1>
+      <p class="subtitulo">Todos los alquileres del taller</p>
     </div>
-</section>
+  
+    <label class="campo filtro">
+      <span>Estado</span>
+      <select data-testid="filtro-estado" (change)="cambiarFiltro($event)">
+        @for (f of filtros; track f.valor) {
+          <option [value]="f.valor">{{ f.texto }}</option>
+        }
+      </select>
+    </label>
+  </header>
+  
+  @if (error()) {
+    <p class="alerta alerta-error" role="alert">{{ error() }}</p>
+  }
+  
+  @if (cargando()) {
+    <div class="esqueleto lista-esqueleto"></div>
+  } @else {
+    <ul class="lista">
+      @for (a of alquileres(); track a.id) {
+        <li class="tarjeta alquiler" data-testid="alquiler">
+          <div class="principal">
+            <h2 class="nombre">{{ a.herramientaNombre }}</h2>
+            <p class="cliente">{{ a.clienteNombre }}</p>
+            <p class="cuando">
+              {{ fechaCorta(a.fechaInicio) }} – {{ fechaCorta(a.fechaFin) }}
+              · {{ a.dias }} {{ a.dias === 1 ? 'día' : 'días' }}
+            </p>
+          </div>
+  
+          <strong class="valor">{{ pesos(a.valorTotal) }}</strong>
+  
+          <span class="chip" data-testid="estado-alquiler"
+                [class.chip-naranja]="a.estado === 'RESERVADO'"
+                [class.chip-acero]="a.estado === 'ENTREGADO'"
+                [class.chip-exito]="a.estado === 'DEVUELTO'"
+                [class.chip-neutro]="a.estado === 'CANCELADO'">
+            {{ a.estado }}
+          </span>
+  
+          <div class="acciones">
+            @if (a.estado === 'RESERVADO') {
+              <button type="button" class="btn btn-primario btn-sm" data-testid="boton-entregar"
+                      (click)="entregar(a)">Entregar</button>
+            }
+            @if (a.estado === 'ENTREGADO') {
+              <button type="button" class="btn btn-acento btn-sm" data-testid="boton-devolver"
+                      (click)="devolver(a)">Recibir devolución</button>
+            }
+          </div>
+        </li>
+      } @empty {
+        <li class="estado-vacio" data-testid="sin-alquileres">No hay alquileres con ese filtro.</li>
+      }
+    </ul>
+  }

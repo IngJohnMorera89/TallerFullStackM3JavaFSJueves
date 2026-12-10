@@ -28,3 +28,14 @@
     text-transform: uppercase;
     letter-spacing: 0.05em;
   }
+
+  .pie {
+    text-align: center;
+    font-size: var(--texto-sm);
+    color: var(--texto-suave);
+  }
+  
+  .pie a {
+    color: var(--naranja-oscura);
+    font-weight: 700;
+  }

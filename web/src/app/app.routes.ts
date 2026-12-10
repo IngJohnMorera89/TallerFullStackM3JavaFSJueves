@@ -3,10 +3,29 @@ import { authGuard } from './core/auth-guard';
 import { permisoGuard } from './core/permiso-guard';
 
 export const routes: Routes = [
+
+  {
+    path: 'registro',
+    title: 'Crear cuenta · Llave',
+    loadComponent: () => import('./pages/registro/registro').then(m => m.Registro)
+  },
   {
     path: 'login',
     title: 'Iniciar sesión · Llave',
     loadComponent: () => import('./pages/login/login').then(m => m.Login)
+  },
+
+  {
+    path: 'herramientas/nueva',
+    title: 'Nueva herramienta · Llave',
+    canActivate: [authGuard, permisoGuard('HERRAMIENTAS_GESTIONAR')],
+    loadComponent: () => import('./pages/herramienta-form/herramienta-form').then(m => m.HerramientaForm)
+  },
+  {
+    path: 'herramientas/:id/editar',
+    title: 'Editar herramienta · Llave',
+    canActivate: [authGuard, permisoGuard('HERRAMIENTAS_GESTIONAR')],
+    loadComponent: () => import('./pages/herramienta-form/herramienta-form').then(m => m.HerramientaForm)
   },
   {
     path: 'herramientas',
@@ -25,6 +44,12 @@ export const routes: Routes = [
     title: 'Alquilar · Llave',
     canActivate: [authGuard, permisoGuard('ALQUILERES_CREAR')],
     loadComponent: () => import('./pages/alquilar/alquilar').then(m => m.Alquilar)
+  },
+  {
+    path: 'alquileres',
+    title: 'Alquileres · Llave',
+    canActivate: [authGuard, permisoGuard('ALQUILERES_VER_TODOS')],
+    loadComponent: () => import('./pages/alquileres/alquileres').then(m => m.Alquileres)
   },
   {
     path: 'mis-alquileres',
